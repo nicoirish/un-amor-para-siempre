@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<title>Para la mujer de mi vida</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-void:#04060c;
+    --bg-navy:#070c1a;
+    --bg-navy-2:#0b1226;
+    --ink:#e9ecf3;
+    --ink-dim:#9aa3b8;
+    --ink-faint:#5b6478;
+    --line:rgba(201,214,232,0.14);
+    --gold:#cdb989;
+    --gold-dim:rgba(205,185,137,0.35);
+    --star:rgba(233,236,243,0.65);
+    --display: 'Cormorant Garamond', serif;
+    --body: 'Jost', sans-serif;
+    --ease: cubic-bezier(.22,.61,.36,1);
+  }
+
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{
+    margin:0; padding:0; width:100%; height:100%;
+    overflow-x:hidden;
+    background:var(--bg-void);
+    color:var(--ink);
+    font-family:var(--body);
+  }
+  body{
+    position:fixed; inset:0;
+    overflow:hidden;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important; }
+  }
+
+  /* ---------- ambient background ---------- */
+  #sky{
+    position:fixed; inset:0; z-index:0;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 0%, var(--bg-navy-2) 0%, var(--bg-navy) 45%, var(--bg-void) 100%);
+    pointer-events:none;
+  }
+  .star{
+    position:absolute; border-radius:50%;
+    background:var(--star);
+    opacity:0;
+    animation: twinkle linear infinite;
+  }
+  @keyframes twinkle{
+    0%,100%{opacity:0;}
+    50%{opacity:var(--max-op, .8);}
+  }
+
+  /* ---------- screen system ---------- */
+  #stage{
+    position:relative; z-index:1;
+    width:100%; height:100%;
+    min-height:100svh;
+  }
+  .screen{
+    position:absolute; inset:0;
+    display:flex; align-items:center; justify-content:center;
+    flex-direction:column;
+    text-align:center;
+    padding: max(32px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(40px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+    opacity:0;
+    visibility:hidden;
+    pointer-events:none;
+    transition: opacity 1.4s var(--ease);
+  }
+  .screen.active{
+    opacity:1;
+    visibility:visible;
+    pointer-events:auto;
+  }
+  .screen.leaving{
+    opacity:0;
+  }
+
+  .eyebrow{
+    font-family:var(--body);
+    font-size:11px;
+    letter-spacing:0.32em;
+    text-transform:uppercase;
+    color:var(--ink-faint);
+    margin-bottom:22px;
+    opacity:0;
+    animation: rise 1.4s var(--ease) forwards;
+    animation-delay:.2s;
+  }
+
+  .btn{
+    appearance:none;
+    background:transparent;
+    border:1px solid var(--line);
+    color:var(--ink);
+    font-family:var(--body);
+    font-size:12.5px;
+    letter-spacing:0.22em;
+    text-transform:uppercase;
+    padding:15px 34px;
+    border-radius:999px;
+    cursor:pointer;
+    transition: border-color .5s var(--ease), color .5s var(--ease), background .5s var(--ease), transform .3s var(--ease);
+    opacity:0;
+    animation: rise 1.4s var(--ease) forwards;
+  }
+  .btn:hover{ border-color:var(--gold-dim); color:var(--gold); background:rgba(205,185,137,0.05); }
+  .btn:active{ transform:scale(0.97); }
+  .btn:focus-visible{ outline:1px solid var(--gold); outline-offset:4px; }
+
+  .text-link{
+    appearance:none; background:none; border:none;
+    color:var(--ink-dim);
+    font-family:var(--body);
+    font-size:12px;
+    letter-spacing:0.18em;
+    text-transform:uppercase;
+    cursor:pointer;
+    padding:10px;
+    transition:color .4s var(--ease), letter-spacing .4s var(--ease);
+  }
+  .text-link:hover{ color:var(--gold); letter-spacing:0.24em; }
+  .text-link:focus-visible{ outline:1px solid var(--gold); outline-offset:4px; }
+
+  @keyframes rise{
+    from{ opacity:0; transform:translateY(14px); }
+    to{ opacity:1; transform:translateY(0); }
+  }
+  @keyframes riseSlow{
+    from{ opacity:0; transform:translateY(20px); filter:blur(6px); }
+    to{ opacity:1; transform:translateY(0); filter:blur(0); }
+  }
+
+  /* ---------- 1. bienvenida ---------- */
+  #screen-welcome h1{
+    font-family:var(--display);
+    font-weight:400;
+    font-style:italic;
+    font-size:clamp(30px, 8vw, 58px);
+    line-height:1.15;
+    margin:0 0 26px;
+    letter-spacing:0.01em;
+    opacity:0;
+    animation: riseSlow 2s var(--ease) forwards;
+    animation-delay:.4s;
+  }
+  #screen-welcome .sub{
+    font-size:14.5px;
+    color:var(--ink-dim);
+    max-width:340px;
+    line-height:1.7;
+    margin:0 0 34px;
+    font-weight:300;
+    opacity:0;
+    animation: rise 1.6s var(--ease) forwards;
+    animation-delay:1.1s;
+  }
+  #screen-welcome .dates{
+    font-family:var(--display);
+    font-size:15px;
+    letter-spacing:0.08em;
+    color:var(--gold);
+    margin:0 0 56px;
+    opacity:0;
+    animation: rise 1.6s var(--ease) forwards;
+    animation-delay:1.5s;
+  }
+  #screen-welcome .btn{ animation-delay:1.9s; }
+
+  /* ---------- 2. el tiempo ---------- */
+  .big-number{
+    font-family:var(--display);
+    font-weight:300;
+    font-size:clamp(58px, 18vw, 110px);
+    line-height:1;
+    letter-spacing:0.01em;
+    color:var(--ink);
+    opacity:0;
+    animation: riseSlow 1.8s var(--ease) forwards;
+    animation-delay:.15s;
+  }
+  .big-number-label{
+    font-size:12px;
+    letter-spacing:0.28em;
+    text-transform:uppercase;
+    color:var(--ink-faint);
+    margin:10px 0 46px;
+    opacity:0;
+    animation: rise 1.4s var(--ease) forwards;
+    animation-delay:.7s;
+  }
+  .time-lines{
+    display:flex; flex-direction:column; gap:11px;
+    margin-bottom:20px;
+    min-height:130px;
+  }
+  .time-lines p{
+    font-family:var(--display);
+    font-size:clamp(16px, 4vw, 20px);
+    font-weight:400;
+    color:var(--ink-dim);
+    margin:0;
+    opacity:0;
+    transform:translateY(10px);
+    transition: opacity 1.1s var(--ease), transform 1.1s var(--ease);
+  }
+  .time-lines p.final-line{
+    color:var(--ink);
+    font-style:italic;
+    margin-top:8px;
+  }
+  .time-lines p.show{ opacity:1; transform:translateY(0); }
+  #screen-time .btn{ margin-top:28px; opacity:0; }
+  #screen-time .btn.show{ animation: rise 1.2s var(--ease) forwards; }
+
+  /* ---------- 3. la carta ---------- */
+  #screen-letter{ justify-content:flex-start; padding-top:max(64px, env(safe-area-inset-top)); }
+  .letter-wrap{
+    width:100%; max-width:560px;
+    display:flex; flex-direction:column;
+    align-items:center;
+    height:100%;
+  }
+  .letter-title{
+    font-family:var(--display);
+    font-style:italic;
+    font-size:clamp(24px, 6vw, 32px);
+    font-weight:400;
+    margin:0 0 28px;
+    opacity:0;
+    animation: rise 1.4s var(--ease) forwards;
+  }
+  .letter-scroll{
+    width:100%;
+    overflow-y:auto;
+    -webkit-overflow-scrolling:touch;
+    flex:1 1 auto;
+    padding: 6px 4px 24px;
+    mask-image: linear-gradient(to bottom, transparent 0, black 24px, black calc(100% - 24px), transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, black 24px, black calc(100% - 24px), transparent 100%);
+  }
+  .letter-body{
+    font-family:var(--display);
+    font-size:clamp(16px, 4vw, 19px);
+    line-height:1.85;
+    font-weight:400;
+    color:var(--ink);
+    text-align:left;
+    white-space:pre-wrap;
+    opacity:0;
+    animation: letterIn 2s var(--ease) forwards;
+    animation-delay:.3s;
+  }
+  @keyframes letterIn{
+    from{ opacity:0; transform:translateY(12px); }
+    to{ opacity:1; transform:translateY(0); }
+  }
+  .letter-sign{
+    display:block;
+    margin-top:34px;
+    font-family:var(--display);
+    font-style:italic;
+    font-size:18px;
+    color:var(--gold);
+    text-align:right;
+  }
+  #screen-letter .continue-row{
+    padding-top:18px;
+    flex:0 0 auto;
+  }
+
+  /* ---------- 4. la última puerta ---------- */
+  #screen-door p{
+    font-family:var(--display);
+    font-size:clamp(16px, 4.2vw, 20px);
+    font-weight:400;
+    font-style:italic;
+    color:var(--ink-dim);
+    max-width:380px;
+    line-height:1.7;
+    margin:0 0 6px;
+    opacity:0;
+    transform:translateY(10px);
+    transition:opacity 1.3s var(--ease), transform 1.3s var(--ease);
+  }
+  #screen-door p.show{ opacity:1; transform:translateY(0); }
+  #screen-door p.line2{ color:var(--ink); margin-bottom:44px; }
+
+  .door-frame{
+    width:110px; height:190px;
+    perspective:700px;
+    margin:8px 0 30px;
+    opacity:0;
+    transform:translateY(14px);
+    transition:opacity 1.3s var(--ease), transform 1.3s var(--ease);
+  }
+  .door-frame.show{ opacity:1; transform:translateY(0); }
+  .door-frame svg{ width:100%; height:100%; overflow:visible; }
+  .door-glow{
+    filter: drop-shadow(0 0 0px var(--gold-dim));
+    transition: filter 1.8s var(--ease);
+  }
+  .door-frame.lit .door-glow{ filter: drop-shadow(0 0 18px rgba(205,185,137,0.55)); }
+
+  .door-leaf{
+    transform-origin: 4% 50%;
+    transform-box:fill-box;
+    transition: transform 2.6s var(--ease);
+  }
+  .door-frame.open .door-leaf{
+    transform: rotateY(-72deg);
+  }
+  .door-light{
+    opacity:0;
+    transition: opacity 2.2s var(--ease);
+  }
+  .door-frame.open .door-light{ opacity:1; }
+
+  #door-hint{
+    opacity:0;
+    animation: rise 1.2s var(--ease) forwards;
+  }
+  #door-hint.show{ animation-play-state:running; }
+
+  /* ---------- 5. final ---------- */
+  #screen-final p{
+    font-family:var(--display);
+    font-weight:400;
+    font-size:clamp(19px, 5vw, 25px);
+    line-height:1.6;
+    color:var(--ink);
+    max-width:400px;
+    margin:0 0 26px;
+    opacity:0;
+    transition:opacity 2.2s ease;
+  }
+  #screen-final p.show{ opacity:1; }
+  #screen-final .sign{
+    font-style:italic;
+    color:var(--gold);
+    font-size:18px;
+  }
+  #screen-final .the-end{
+    margin-top:36px;
+    font-size:11px;
+    letter-spacing:0.3em;
+    text-transform:uppercase;
+    color:var(--ink-faint);
+    font-family:var(--body);
+  }
+
+  /* ---------- loader ---------- */
+  #loader{
+    position:fixed; inset:0; z-index:50;
+    background:var(--bg-void);
+    display:flex; align-items:center; justify-content:center;
+    transition: opacity 1s var(--ease);
+  }
+  #loader.hide{ opacity:0; pointer-events:none; }
+  .loader-dot{
+    width:5px; height:5px; border-radius:50%;
+    background:var(--ink-faint);
+    animation: pulse 1.4s ease-in-out infinite;
+  }
+  @keyframes pulse{
+    0%,100%{ opacity:.25; transform:scale(1); }
+    50%{ opacity:.9; transform:scale(1.4); }
+  }
+</style>
+</head>
+<body>
+
+<div id="loader"><div class="loader-dot"></div></div>
+<div id="sky"></div>
+
+<main id="stage">
+
+  <!-- 1. BIENVENIDA -->
+  <section class="screen active" id="screen-welcome">
+    <h1>Para el amor<br>de mi vida</h1>
+    <p class="sub">Una última vez, un último adiós.</p>
+    <p class="dates">6 de septiembre de 2022 — 24 de agosto de 2026</p>
+    <button class="btn" id="btn-start" style="animation-delay:1.9s">Comenzar</button>
+  </section>
+
+  <!-- 2. EL TIEMPO -->
+  <section class="screen" id="screen-time">
+    <div class="big-number" id="day-counter">0</div>
+    <div class="big-number-label">días de amor</div>
+    <div class="time-lines" id="time-lines">
+      <p data-line>4 años de comprenderte.</p>
+      <p data-line>4 años de entenderte.</p>
+      <p data-line>4 años de crecer contigo.</p>
+      <p data-line>4 años de amarte.</p>
+      <p data-line class="final-line">4 años que siempre llevaré conmigo y nunca olvidaré.</p>
+    </div>
+    <button class="btn" id="btn-read">Leer por última vez</button>
+  </section>
+
+  <!-- 3. LA CARTA -->
+  <section class="screen" id="screen-letter">
+    <div class="letter-wrap">
+      <h2 class="letter-title">Para mi soñadora, rosadita e increíble Pau</h2>
+      <div class="letter-scroll">
+        <div class="letter-body" id="letter-body">
+Mi niña linda,
+a veces las historias de amor no tienen los finales felices perfectos, pero si llevan recuerdos y memorias que quedarán impregnadas en nuestra mente y corazón. 
+A ti mi Paucita Sepúlveda preciosa, te agradezco por haberme hecho pasar los 1448 días más felices de mi vida, te agradezco por haberme hecho mejor persona, te agradezco por siempre haberme dado la tranquilidad y la paz que siempre pedí. Yo te amaré por siempre mi niña hermosa, pero es hora de partir...
+Tu sabes que en mi corazoncito siempre estuviste tú, yo mejoraba día a día por y para ti mi muñequita de cachetitos rosaditos, y aunque fuera doloroso para mí lo que había pasado antes, créeme que siempre busqué tu bienestar al yo intentar estar bien y calmar mi corazón solo por verte tranquila y feliz porque siempre me importó más como te sentías que cualquier cosa en este mundo.
+Pero yo no le digo adiós a una mujer mala o infiel, obvio no, le digo adiós a la mujer que siempre estuvo ahí para calmar mi corazón, le digo adiós a la niña que muchas veces priorizó mi bienestar, le digo adiós al amor de mi vida y al angelito que Dios me mandó para tranquilizar mi corazón.
+Te amo con todo mi ser mi niña linda, tal vez y Dios nos haga reencontrarnos, quien sabe no? Por el momento quiero sanar mi corazón y dejar que tu mente también se aclare y que realmente veas que es lo que quieres para tu vida sin yo forzarte a nada mi cielo, te amo con mi vida y muchas veces amar también es ver a la persona que uno más ama en brazos de otra persona, quizás...
+Gracias infinitas mi amorosa y divina esposita, nunca dejes de soñar y nunca dejes de tener esa visión tan bella que has tenido siempre, te amo mucho mucho angelito mío y siempre lo hare. Gracias por todo mi esposita linda, eres la mujer de mi vida y el amor de mi vida, por siempre estaré cuidandote, amandote y protegiendote, así sea a la distancia, pero estaré siempre para ti 💗.  <span class="letter-sign">— con el amor más grande del universo, Nico</span></div>
+      </div>
+      <div class="continue-row">
+        <button class="text-link" id="btn-after-letter">Continuar</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. LA ÚLTIMA PUERTA -->
+  <section class="screen" id="screen-door">
+    <p class="line1" data-doorline>Hay historias que no terminan porque dejaron de importar.</p>
+    <p class="line2" data-doorline>Terminan porque ya no pueden seguir siendo las mismas.</p>
+
+    <div class="door-frame" id="door-frame">
+      <svg viewBox="0 0 110 190" fill="none">
+        <g class="door-glow">
+          <rect x="8" y="6" width="94" height="178" rx="2" stroke="var(--line)" stroke-width="1.5"/>
+          <rect class="door-light" x="10" y="8" width="90" height="174" rx="1" fill="var(--gold)" opacity="0"/>
+          <g class="door-leaf">
+            <rect x="10" y="8" width="90" height="174" rx="1" fill="#0b1226" stroke="rgba(233,236,243,0.35)" stroke-width="1"/>
+            <circle cx="90" cy="96" r="1.6" fill="var(--gold)"/>
+          </g>
+        </g>
+      </svg>
+    </div>
+    <button class="text-link" id="door-hint">Abre la última puerta</button>
+  </section>
+
+  <!-- 5. FINAL -->
+  <section class="screen" id="screen-final">
+    <p id="final-1">Gracias por todo lo que me hiciste vivir, sentir y descubrir mi linda.</p>
+    <p id="final-2">No tengo más palabras que gratitud por ti mi amorosa bebe, gracias infinitas 🤍.</p>
+    <p id="final-3" class="sign">— Niquito o tu Cielito:c</p>
+    <p id="final-4" class="the-end">Fin.</p>
+  </section>
+
+</main>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- loader ---------- */
+  window.addEventListener("load", function(){
+    setTimeout(function(){
+      document.getElementById("loader").classList.add("hide");
+    }, 350);
+  });
+
+  /* ---------- ambient stars ---------- */
+  var sky = document.getElementById("sky");
+  var STAR_COUNT = 46;
+  for (var i=0;i<STAR_COUNT;i++){
+    var s = document.createElement("div");
+    s.className = "star";
+    var size = (Math.random()*1.6 + 0.6).toFixed(2);
+    s.style.width = size + "px";
+    s.style.height = size + "px";
+    s.style.left = (Math.random()*100) + "%";
+    s.style.top = (Math.random()*100) + "%";
+    s.style.setProperty("--max-op", (Math.random()*0.5 + 0.35).toFixed(2));
+    s.style.animationDuration = (Math.random()*4 + 3.5) + "s";
+    s.style.animationDelay = (Math.random()*5) + "s";
+    sky.appendChild(s);
+  }
+
+  /* ---------- screen navigation ---------- */
+  var screens = ["screen-welcome","screen-time","screen-letter","screen-door","screen-final"];
+  function goTo(id){
+    var current = document.querySelector(".screen.active");
+    var next = document.getElementById(id);
+    if (current === next) return;
+    if (current){
+      current.classList.add("leaving");
+      current.classList.remove("active");
+      setTimeout(function(){ current.classList.remove("leaving"); }, 1400);
+    }
+    setTimeout(function(){
+      next.classList.add("active");
+      onScreenEnter(id);
+    }, current ? 500 : 0);
+  }
+
+  function onScreenEnter(id){
+    if (id === "screen-time") runTimeSequence();
+    if (id === "screen-door") runDoorIntro();
+    if (id === "screen-final") runFinalSequence();
+  }
+
+  /* ---------- 2. tiempo: contador + líneas ---------- */
+  var timeSequenceRan = false;
+  function runTimeSequence(){
+    if (timeSequenceRan) return;
+    timeSequenceRan = true;
+
+    var target = 1448;
+    var el = document.getElementById("day-counter");
+    var start = null;
+    var duration = 1800;
+
+    function formatNumber(n){
+      return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    }
+
+    function step(ts){
+      if (!start) start = ts;
+      var progress = Math.min((ts - start) / duration, 1);
+      var eased = 1 - Math.pow(1 - progress, 3);
+      var value = Math.floor(eased * target);
+      el.textContent = formatNumber(value);
+      if (progress < 1){
+        requestAnimationFrame(step);
+      } else {
+        el.textContent = formatNumber(target);
+      }
+    }
+    setTimeout(function(){ requestAnimationFrame(step); }, 300);
+
+    var lines = document.querySelectorAll("#time-lines [data-line]");
+    lines.forEach(function(line, idx){
+      setTimeout(function(){
+        line.classList.add("show");
+      }, 1400 + idx * 950);
+    });
+
+    var btn = document.getElementById("btn-read");
+    setTimeout(function(){ btn.classList.add("show"); }, 1400 + lines.length * 950 + 300);
+  }
+
+  /* ---------- 4. puerta: intro de líneas + apertura ---------- */
+  var doorIntroRan = false;
+  function runDoorIntro(){
+    if (doorIntroRan) return;
+    doorIntroRan = true;
+
+    var lines = document.querySelectorAll("#screen-door [data-doorline]");
+    lines.forEach(function(line, idx){
+      setTimeout(function(){ line.classList.add("show"); }, 500 + idx * 1600);
+    });
+
+    var frame = document.getElementById("door-frame");
+    var hint = document.getElementById("door-hint");
+    var revealDelay = 500 + lines.length * 1600 + 300;
+
+    setTimeout(function(){
+      frame.classList.add("show");
+      setTimeout(function(){ frame.classList.add("lit"); }, 500);
+    }, revealDelay);
+
+    setTimeout(function(){
+      hint.style.animationDelay = "0s";
+      hint.classList.add("show");
+    }, revealDelay + 600);
+  }
+
+  function openDoor(){
+    var frame = document.getElementById("door-frame");
+    var hint = document.getElementById("door-hint");
+    hint.style.pointerEvents = "none";
+    hint.style.transition = "opacity .6s ease";
+    hint.style.opacity = "0";
+    frame.classList.add("open");
+
+    setTimeout(function(){
+      goTo("screen-final");
+    }, 2600);
+  }
+
+  /* ---------- 5. final: gratitud ---------- */
+  var finalSequenceRan = false;
+  function runFinalSequence(){
+    if (finalSequenceRan) return;
+    finalSequenceRan = true;
+
+    var steps = [
+      { id:"final-1", delay: 600 },
+      { id:"final-2", delay: 3200 },
+      { id:"final-3", delay: 5600 },
+      { id:"final-4", delay: 7600 }
+    ];
+    steps.forEach(function(s){
+      setTimeout(function(){
+        document.getElementById(s.id).classList.add("show");
+      }, s.delay);
+    });
+  }
+
+  /* ---------- listeners ---------- */
+  document.getElementById("btn-start").addEventListener("click", function(){ goTo("screen-time"); });
+  document.getElementById("btn-read").addEventListener("click", function(){ goTo("screen-letter"); });
+  document.getElementById("btn-after-letter").addEventListener("click", function(){ goTo("screen-door"); });
+  document.getElementById("door-hint").addEventListener("click", openDoor);
+
+})();
+</script>
+
+</body>
+</html>
